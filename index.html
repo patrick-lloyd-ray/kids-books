@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kids Books Recommendations List</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&display=swap" rel="stylesheet">
+<style>
+/* Plan: a wall of typographic book covers on cool paper, light in every viewer's theme by choice. Cover colour is the subject, like a library's spine labels. */
+:root{color-scheme:light;--paper:#f2f4f7;--card:#ffffff;--ink:#18212f;--muted:#566275;--line:#d3d9e3;--accent:#2a4bb0;--on-accent:#ffffff;
+  --display:"Bricolage Grotesque","Trebuchet MS","Segoe UI",sans-serif;--body:"Atkinson Hyperlegible","Verdana","Segoe UI",sans-serif}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 1rem/1.5 var(--body)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 clamp(16px,4vw,40px)}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{padding-block:clamp(28px,6vw,64px) clamp(16px,3vw,28px)}
+.top h1{font:800 clamp(2.1rem,6.2vw,4.2rem)/0.95 var(--display);letter-spacing:-0.02em;margin:0;text-wrap:balance;max-width:14ch}
+.top p{margin:14px 0 0;max-width:58ch;color:var(--muted);font-size:1.06rem}
+</style>
+<header class="top wrap">
+  <h1>Kids books we recommend</h1>
+  <p>Picture books and early chapter books our family has read, vetted and would hand to another parent. Search by title or author, or narrow the shelf by subject, type and age.</p>
+</header>
+
+<style>
+.controls{display:grid;gap:14px;padding-bottom:18px}
+.search{position:relative}
+.search input{width:100%;padding:14px 16px;border:2px solid var(--ink);border-radius:10px;background:var(--card);font-size:1.05rem}
+.search input::placeholder{color:var(--muted)}
+.picks{display:flex;flex-wrap:wrap;gap:10px 14px}
+.pick{display:grid;gap:4px;font-size:.82rem;color:var(--muted);min-width:150px;flex:1 1 150px;max-width:240px}
+.pick select{padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font-size:.98rem}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:7px 12px 7px 9px;border:1px solid var(--line);border-radius:999px;background:var(--card);cursor:pointer;font-size:.92rem;text-align:left}
+.chip .dot{flex:none;width:14px;height:14px;border-radius:50%;background:var(--bg)}
+.chip .n{color:var(--muted);font-variant-numeric:tabular-nums}
+.chip[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink);font-weight:700}
+.status{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;min-height:2.2rem;border-top:1px solid var(--line);padding-top:12px}
+.status p{margin:0;font-variant-numeric:tabular-nums}
+.clear{border:0;background:none;color:var(--accent);text-decoration:underline;cursor:pointer;padding:4px 0}
+</style>
+<section class="controls wrap" aria-label="Find a book">
+  <div class="search">
+    <label class="sr" for="q">Search titles, authors and illustrators</label>
+    <input id="q" type="search" placeholder="Search titles, authors and illustrators" autocomplete="off">
+  </div>
+  <div class="picks">
+    <label class="pick" for="type">Type
+      <select id="type"><option value="">All types</option></select>
+    </label>
+    <label class="pick" for="age">Reader's age
+      <select id="age"><option value="">Any age</option></select>
+    </label>
+    <label class="pick" for="sort">Sort by
+      <select id="sort">
+        <option value="title">Title, A to Z</option>
+        <option value="author">Author, A to Z</option>
+        <option value="new">Newest first</option>
+      </select>
+    </label>
+  </div>
+  <ul class="chips" id="chips" aria-label="Subjects"></ul>
+  <div class="status">
+    <p id="count" aria-live="polite"></p>
+    <button class="clear" id="clear" type="button" hidden>Clear search and filters</button>
+  </div>
+</section>
+
+<style>
+.grid{list-style:none;margin:0;padding:0 0 48px;display:grid;gap:22px 18px;grid-template-columns:repeat(auto-fill,minmax(148px,1fr))}
+@media (min-width:700px){.grid{grid-template-columns:repeat(auto-fill,minmax(184px,1fr));gap:28px 22px}}
+.grid li{min-width:0}
+.book{display:grid;gap:8px;width:100%;padding:0;border:0;background:none;text-align:left;cursor:pointer}
+.cover{container-type:inline-size;position:relative;display:flex;flex-direction:column;aspect-ratio:3/4;border-radius:4px 10px 10px 4px;background:var(--bg);color:var(--fg);overflow:hidden;
+  box-shadow:inset 5px 0 0 color-mix(in srgb,var(--bg) 78%,#000),0 1px 2px rgba(10,20,40,.18),0 8px 18px -10px rgba(10,20,40,.45);transition:transform .16s ease,box-shadow .16s ease}
+.book:hover .cover,.book:focus-visible .cover{transform:translateY(-4px) rotate(-.6deg);box-shadow:inset 5px 0 0 color-mix(in srgb,var(--bg) 78%,#000),0 2px 3px rgba(10,20,40,.2),0 18px 26px -12px rgba(10,20,40,.55)}
+.cover::before{content:"";position:absolute;pointer-events:none}
+.v0 .cover::before{right:-22cqw;bottom:-22cqw;width:78cqw;height:78cqw;border-radius:50%;background:color-mix(in srgb,var(--bg) 84%,#fff)}
+.v1 .cover::before{left:0;right:0;bottom:0;height:34%;background:color-mix(in srgb,var(--bg) 82%,#000)}
+.v2 .cover::before{inset:5cqw 5cqw 5cqw 8cqw;border:1.2cqw solid color-mix(in srgb,var(--fg) 55%,transparent);border-radius:2px 6px 6px 2px}
+.cover-text{position:relative;padding:9cqw 8cqw 0 11cqw;display:grid;gap:3cqw}
+.v2 .cover-text{padding:12cqw 11cqw 0 14cqw}
+.cover-title{font:800 10cqw/1.02 var(--display);letter-spacing:-0.01em;overflow-wrap:break-word;hyphens:auto}
+.t-xl .cover-title{font-size:15.5cqw}.t-lg .cover-title{font-size:12.5cqw}.t-sm .cover-title{font-size:8.6cqw}
+.cover-sub{font:500 5.6cqw/1.15 var(--display)}
+.cover-foot{position:relative;margin-top:auto;display:flex;align-items:flex-end;justify-content:space-between;gap:4cqw;padding:0 7cqw 7cqw 11cqw}
+.v2 .cover-foot{padding:0 10cqw 10cqw 14cqw}
+.cover-by{font:700 5.4cqw/1.2 var(--body);min-width:0;overflow-wrap:break-word}
+.sticker{flex:none;display:grid;place-items:center;width:22cqw;height:22cqw;border-radius:50%;background:#fff;color:#18212f;text-align:center;font:700 6cqw/1 var(--body);font-variant-numeric:tabular-nums;box-shadow:0 1px 2px rgba(0,0,0,.25);transform:rotate(6deg)}
+.sticker small{display:block;font:400 3.5cqw/1 var(--body);letter-spacing:.06em;text-transform:uppercase;margin-bottom:.8cqw}
+.cover-img{position:absolute;inset:0;width:100%;height:100%;box-sizing:border-box;padding:7cqw 6cqw 7cqw 9cqw;object-fit:contain;background:var(--bg);filter:drop-shadow(0 2px 5px rgba(0,0,0,.35))}
+.meta{font-size:.84rem;color:var(--muted);line-height:1.35}
+.d-cover{display:block;max-width:140px;max-height:180px;margin:0 0 14px;border-radius:3px;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.empty{padding:40px 0 80px;color:var(--muted);max-width:50ch}
+</style>
+<main class="wrap">
+  <ul class="grid" id="grid"></ul>
+  <p class="empty" id="empty" hidden>No books match that search. Try fewer words, or clear the filters to see the whole shelf.</p>
+</main>
+
+<style>
+dialog{width:min(560px,calc(100vw - 32px));max-height:calc(100dvh - 32px);padding:0;border:0;border-radius:14px;background:var(--card);color:var(--ink);box-shadow:0 30px 80px -20px rgba(0,0,0,.6)}
+dialog::backdrop{background:rgba(12,18,30,.55)}
+.d-head{padding:26px 26px 22px 30px;background:var(--bg);color:var(--fg)}
+.d-head h2{font:800 clamp(1.5rem,5vw,2rem)/1.05 var(--display);margin:0;text-wrap:balance}
+.d-head .d-sub{font:500 1.05rem/1.25 var(--display);margin:8px 0 0}
+.d-head .d-by{margin:14px 0 0;font-weight:700}
+.d-body{padding:20px 26px 8px 30px}
+.d-note{margin:0 0 16px;padding:12px 14px;border-left:4px solid var(--bg);background:var(--paper);border-radius:0 8px 8px 0}
+.d-note b{display:block;font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.facts{display:grid;grid-template-columns:auto 1fr;gap:8px 18px;margin:0}
+.facts dt{color:var(--muted)}
+.facts dd{margin:0;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.d-foot{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;padding:18px 26px 24px 30px}
+.btn{padding:9px 16px;border-radius:8px;border:1px solid var(--line);background:var(--card);cursor:pointer}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:700}
+</style>
+<dialog id="detail" aria-labelledby="d-title">
+  <div class="d-head" id="d-head">
+    <h2 id="d-title"></h2>
+    <p class="d-sub" id="d-sub"></p>
+    <p class="d-by" id="d-by"></p>
+  </div>
+  <div class="d-body">
+    <p class="d-note" id="d-note"><b>Our note</b><span id="d-note-text"></span></p>
+    <dl class="facts" id="d-facts"></dl>
+  </div>
+  <div class="d-foot">
+    <button class="btn" id="d-copy" type="button">Copy ISBN</button>
+    <button class="btn primary" id="d-close" type="button">Close</button>
+  </div>
+</dialog>
+
+<style>
+.foot{border-top:1px solid var(--line);padding-block:18px 40px;color:var(--muted);font-size:.9rem}
+.foot p{margin:0;max-width:70ch}
+</style>
+<footer class="foot wrap">
+  <p id="foot-line"></p>
+</footer>
+
+<script>
+// The address of the book list, published from Google Sheets as CSV (File > Share > Publish to web).
+// If this is empty the page shows the saved copy below.
+const SHEET_CSV = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQCyEvVu75N5CvVlYFyL639Sf1RPs1Om1ygpnwWSJFPPwT9ebim6UnzFDl3VFPg5fA4np8XZFixojy3/pub?gid=1402543906&single=true&output=csv";
+
+// Saved copy of the list, shown first and kept if the sheet cannot be read.
+// One record per line. t title, a author, i illustrator, s subject, y type, g age range, r series, n note, p publisher, f first published, pg pages, b ISBN, c cover image.
+let BOOKS = [
+{"t":"Sato the Rabbit","a":"Yuki Ainoya","i":"Yuki Ainoya","s":"Imaginative/Fantasy","y":"Picture book","g":"4–8","r":true,"n":"","p":"Enchanted Lion Books","f":2021,"pg":68,"b":"9781592703180","c":"https://covers.openlibrary.org/b/id/12675035-M.jpg"},
+{"t":"Chirri & Chirra","a":"Kaya Doi","i":"Kaya Doi","s":"Imaginative/Fantasy","y":"Picture book","g":"3–8","r":true,"n":"","p":"Enchanted Lion Books","f":2016,"pg":40,"b":"9781592701995","c":"https://covers.openlibrary.org/b/id/12520556-M.jpg"},
+{"t":"Oh, Carrots!","a":"Mariajo Ilustrajo","i":"Mariajo Ilustrajo","s":"Imaginative/Fantasy","y":"Picture book","g":"3–7","r":false,"n":"","p":"Frances Lincoln Children's Books","f":2025,"pg":40,"b":"9781836005001","c":""},
+{"t":"Kumo: The Bashful Cloud","a":"Kyo Maclear","i":"Nathalie Dion","s":"Imaginative/Fantasy","y":"Picture book","g":"4–8","r":false,"n":"","p":"Tundra Books","f":2022,"pg":64,"b":"9780735267282","c":"https://covers.openlibrary.org/b/id/14351153-M.jpg"},
+{"t":"Flotsam","a":"David Wiesner","i":"David Wiesner","s":"Imaginative/Fantasy","y":"Picture book","g":"4–7","r":false,"n":"","p":"Clarion Books","f":2006,"pg":40,"b":"9780618194575","c":"https://covers.openlibrary.org/b/id/393712-M.jpg"},
+{"t":"The Tea Party in the Woods","a":"Akiko Miyakoshi","i":"Akiko Miyakoshi","s":"Imaginative/Fantasy","y":"Picture book","g":"3–7","r":false,"n":"","p":"Kids Can Press","f":2015,"pg":32,"b":"9781771381079","c":"https://covers.openlibrary.org/b/id/9249971-M.jpg"},
+{"t":"What Do You Do With a Chance?","a":"Kobi Yamada","i":"Mae Besom","s":"Life lessons/Kindness/Compassion/Apologizing","y":"Picture book","g":"4–8","r":true,"n":"","p":"Compendium","f":2018,"pg":36,"b":"9781943200733","c":""},
+{"t":"Loops","a":"Jashar Awan","i":"Jashar Awan","s":"Life lessons/Kindness/Compassion/Apologizing","y":"Picture book","g":"4–8","r":false,"n":"","p":"Simon & Schuster Books for Young Readers","f":2026,"pg":48,"b":"9781665974943","c":""},
+{"t":"The Silence Slips In","a":"Alison Hughes","i":"Ninon Pelletier","s":"Life lessons/Kindness/Compassion/Apologizing","y":"Picture book","g":"3–5","r":false,"n":"","p":"Orca Book Publishers","f":2019,"pg":32,"b":"9781459817067","c":"https://covers.openlibrary.org/b/id/8805485-M.jpg"},
+{"t":"The Rabbit Listened","a":"Cori Doerrfeld","i":"Cori Doerrfeld","s":"Life lessons/Kindness/Compassion/Apologizing","y":"Picture book","g":"3–5","r":false,"n":"","p":"Dial Books for Young Readers","f":2018,"pg":40,"b":"9780735229358","c":"https://covers.openlibrary.org/b/id/14812441-M.jpg"},
+{"t":"I Worked Hard on That!","a":"Robyn Wall","i":"A.N. Kang","s":"Life lessons/Kindness/Compassion/Apologizing","y":"Picture book","g":"4–8","r":false,"n":"","p":"Simon & Schuster Books for Young Readers","f":2024,"pg":48,"b":"9781665938723","c":"https://covers.openlibrary.org/b/id/15210892-M.jpg"},
+{"t":"We Are Definitely Human","a":"X. Fang","i":"X. Fang","s":"Life lessons/Kindness/Compassion/Apologizing","y":"Picture book","g":"4–8","r":false,"n":"","p":"Tundra Books","f":2024,"pg":48,"b":"9781774882023","c":"https://covers.openlibrary.org/b/id/14652625-M.jpg"},
+{"t":"We're Different and It's Totally Cool!","a":"Camey Yeh","i":"Camey Yeh","s":"Life lessons/Kindness/Compassion/Apologizing","y":"Picture book","g":"4–8","r":false,"n":"","p":"Crown Books for Young Readers","f":2025,"pg":32,"b":"9780593899847","c":""},
+{"t":"Thank You, Omu!","a":"Oge Mora","i":"Oge Mora","s":"Life lessons/Kindness/Compassion/Apologizing","y":"Picture book","g":"4–7","r":false,"n":"","p":"Little, Brown Books for Young Readers","f":2018,"pg":32,"b":"9780316431248","c":"https://covers.openlibrary.org/b/id/10360444-M.jpg"},
+{"t":"When You Find the Right Rock","a":"Mary Lyn Ray","i":"Felicita Sala","s":"Life lessons/Kindness/Compassion/Apologizing","y":"Picture book","g":"3–5","r":false,"n":"","p":"Chronicle Books","f":2024,"pg":44,"b":"9781797214580","c":"https://covers.openlibrary.org/b/id/14818565-M.jpg"},
+{"t":"My Love for You Is Always","a":"Gillian Sze","i":"Michelle Lee","s":"Life lessons/Kindness/Compassion/Apologizing","y":"Picture book","g":"4–8","r":false,"n":"","p":"Penguin Young Readers","f":2021,"pg":32,"b":"9780593203071","c":"https://covers.openlibrary.org/b/id/12389707-M.jpg"},
+{"t":"You Can Sit with Me","a":"Rachel Tawil Kenyon","i":"Tatiana Kamshilina","s":"Life lessons/Kindness/Compassion/Apologizing","y":"Picture book","g":"4–8","r":false,"n":"","p":"Feiwel & Friends","f":2025,"pg":32,"b":"9781250891143","c":"https://covers.openlibrary.org/b/id/15093920-M.jpg"},
+{"t":"What Love Looks Like","a":"Laura Obuobi","i":"Anna Cunha","s":"Life lessons/Kindness/Compassion/Apologizing","y":"Picture book","g":"4–8","r":false,"n":"","p":"HarperCollins","f":2024,"pg":32,"b":"9780063222434","c":"https://covers.openlibrary.org/b/id/14666019-M.jpg"},
+{"t":"Soomi's Sweater","a":"Susie Oh","i":"","s":"Life lessons/Kindness/Compassion/Apologizing","y":"Picture book","g":"4–10","r":false,"n":"","p":"Clavis Publishing","f":2021,"pg":32,"b":"9781605376912","c":""},
+{"t":"Bodies Are Cool","a":"Tyler Feder","i":"Tyler Feder","s":"Life lessons/Kindness/Compassion/Apologizing","y":"Picture book","g":"3–6","r":false,"n":"","p":"Dial Books","f":2021,"pg":32,"b":"9780593112625","c":"https://covers.openlibrary.org/b/id/11292771-M.jpg"},
+{"t":"I'm Sorry!","a":"Barry Timms","i":"Sean Julian","s":"Life lessons/Kindness/Compassion/Apologizing","y":"Picture book","g":"3–7","r":false,"n":"","p":"Tiger Tales","f":2020,"pg":32,"b":"9781680101904","c":""},
+{"t":"Broken","a":"X. Fang","i":"X. Fang","s":"Life lessons/Kindness/Compassion/Apologizing","y":"Picture book","g":"3–7","r":false,"n":"","p":"Tundra Books","f":2025,"pg":48,"b":"9781774882009","c":"https://covers.openlibrary.org/b/id/15249662-M.jpg"},
+{"t":"Counting on Community","a":"Innosanto Nagara","i":"Innosanto Nagara","s":"Life lessons/Kindness/Compassion/Apologizing","y":"Board book","g":"2–4","r":false,"n":"","p":"Seven Stories Press","f":2015,"pg":24,"b":"9781609806323","c":"https://covers.openlibrary.org/b/id/11010309-M.jpg"},
+{"t":"Together","a":"Mona Damluji","i":"Innosanto Nagara","s":"Life lessons/Kindness/Compassion/Apologizing","y":"Board book","g":"3–7","r":false,"n":"","p":"Seven Stories Press","f":2021,"pg":44,"b":"9781644210840","c":""},
+{"t":"Jabari Tries","a":"Gaia Cornwall","i":"Gaia Cornwall","s":"Life lessons/Kindness/Compassion/Apologizing","y":"Picture book","g":"4–7","r":false,"n":"","p":"Candlewick Press","f":2020,"pg":32,"b":"9781536207163","c":"https://covers.openlibrary.org/b/id/10469030-M.jpg"},
+{"t":"Fox Has a Problem","a":"Corey R. Tabor","i":"Corey R. Tabor","s":"Life lessons/Kindness/Compassion/Apologizing","y":"Early reader","g":"4–8","r":false,"n":"","p":"Balzer + Bray","f":2023,"pg":32,"b":"9780063277915","c":"https://covers.openlibrary.org/b/id/13666848-M.jpg"},
+{"t":"Shibu's Tail","a":"Tess Thomas","i":"Kamwei Fong","s":"Life lessons/Kindness/Compassion/Apologizing","y":"Picture book","g":"4–8","r":false,"n":"","p":"Levine Querido","f":2025,"pg":48,"b":"9781646145737","c":""},
+{"t":"Saturday","a":"Oge Mora","i":"Oge Mora","s":"Life lessons/Kindness/Compassion/Apologizing","y":"Picture book","g":"3–6","r":false,"n":"","p":"Little, Brown Books for Young Readers","f":2019,"pg":40,"b":"9780316431279","c":"https://covers.openlibrary.org/b/id/10622834-M.jpg"},
+{"t":"All Are Welcome","a":"Alexandra Penfold","i":"Suzanne Kaufman","s":"Life lessons/Kindness/Compassion/Apologizing","y":"Picture book","g":"4–8","r":false,"n":"","p":"Knopf Books for Young Readers","f":2018,"pg":44,"b":"9780525579649","c":"https://covers.openlibrary.org/b/id/12794573-M.jpg"},
+{"t":"All Are Neighbors","a":"Alexandra Penfold","i":"Suzanne Kaufman","s":"Life lessons/Kindness/Compassion/Apologizing","y":"Picture book","g":"4–8","r":false,"n":"","p":"Random House Children's Books","f":2022,"pg":44,"b":"9780593429983","c":"https://covers.openlibrary.org/b/id/12907400-M.jpg"},
+{"t":"The Day You Begin","a":"Jacqueline Woodson","i":"Rafael López","s":"Life lessons/Kindness/Compassion/Apologizing","y":"Picture book","g":"5–8","r":false,"n":"","p":"Nancy Paulsen Books","f":2018,"pg":32,"b":"9780399246531","c":"https://covers.openlibrary.org/b/id/12656455-M.jpg"},
+{"t":"On the Other Side of the Forest","a":"Nadine Robert","i":"Gérard DuBois","s":"Life lessons/Kindness/Compassion/Apologizing","y":"Picture book","g":"5–8","r":false,"n":"","p":"Greystone Kids","f":2021,"pg":72,"b":"9781771647960","c":"https://covers.openlibrary.org/b/id/10897281-M.jpg"},
+{"t":"A Moon for Moe and Mo","a":"Jane Breskin Zalben","i":"Mehrdokht Amini","s":"Identity/Race/Multi-Culturalism","y":"Picture book","g":"3–7","r":false,"n":"","p":"Charlesbridge","f":2018,"pg":48,"b":"9781580897273","c":""},
+{"t":"A Bear for Bimi","a":"Jane Breskin Zalben","i":"Yevgenia Nayberg","s":"Identity/Race/Multi-Culturalism","y":"Picture book","g":"4–8","r":false,"n":"","p":"Kar-Ben Publishing","f":2021,"pg":40,"b":"9781728415710","c":""},
+{"t":"A Spoonful of the Sea","a":"Hyewon Yum","i":"Hyewon Yum","s":"Identity/Race/Multi-Culturalism","y":"Picture book","g":"4–8","r":false,"n":"","p":"Norton Young Readers","f":2025,"pg":32,"b":"9781324053699","c":""},
+{"t":"My Papi Has a Motorcycle","a":"Isabel Quintero","i":"Zeke Peña","s":"Identity/Race/Multi-Culturalism","y":"Picture book","g":"4–8","r":false,"n":"","p":"Kokila","f":2019,"pg":40,"b":"9780525553410","c":"https://covers.openlibrary.org/b/id/8807648-M.jpg"},
+{"t":"The Only Way to Make Bread","a":"Cristina Quintero","i":"Sarah Gonzales","s":"Identity/Race/Multi-Culturalism","y":"Picture book","g":"3–7","r":false,"n":"","p":"Tundra Books","f":2023,"pg":40,"b":"9780735271760","c":"https://covers.openlibrary.org/b/id/14597216-M.jpg"},
+{"t":"Noodles on a Bicycle","a":"Kyo Maclear","i":"Gracey Zhang","s":"Identity/Race/Multi-Culturalism","y":"Picture book","g":"4–8","r":false,"n":"","p":"Random House Children's Books","f":2024,"pg":40,"b":"9780593706084","c":"https://covers.openlibrary.org/b/id/14753107-M.jpg"},
+{"t":"Ohana Means Family","a":"Ilima Loomis","i":"Kenard Pak","s":"Identity/Race/Multi-Culturalism","y":"Picture book","g":"4–8","r":false,"n":"","p":"Neal Porter Books","f":2020,"pg":40,"b":"9780823443260","c":"https://covers.openlibrary.org/b/id/9269374-M.jpg"},
+{"t":"First Day Around the World","a":"Ibi Zoboi","i":"Juanita Londoño","s":"Identity/Race/Multi-Culturalism","y":"Picture book","g":"4–8","r":false,"n":"","p":"Versify","f":2025,"pg":48,"b":"9780063078888","c":""},
+{"t":"Come Over to My House","a":"Eliza Hull and Sally Rippin","i":"Daniel Gray-Barnett","s":"Identity/Race/Multi-Culturalism","y":"Picture book","g":"3–9","r":false,"n":"","p":"Hardie Grant Books","f":2023,"pg":32,"b":"9781761212680","c":"https://covers.openlibrary.org/b/id/14421760-M.jpg"},
+{"t":"How to Eat a Mango","a":"Paola Santos","i":"Juliana Perdomo","s":"Identity/Race/Multi-Culturalism","y":"Picture book","g":"4–8","r":false,"n":"","p":"Holiday House","f":2024,"pg":40,"b":"9780823453887","c":"https://covers.openlibrary.org/b/id/15222921-M.jpg"},
+{"t":"Daddy, Papa, and Me","a":"Lesléa Newman","i":"Carol Thompson","s":"Identity/Race/Multi-Culturalism","y":"Board book","g":"0–3","r":false,"n":"","p":"Tricycle Press","f":2009,"pg":20,"b":"9781582462622","c":"https://covers.openlibrary.org/b/id/7090667-M.jpg"},
+{"t":"Mommy, Mama, and Me","a":"Lesléa Newman","i":"Carol Thompson","s":"Identity/Race/Multi-Culturalism","y":"Board book","g":"0–3","r":false,"n":"","p":"Tricycle Press","f":2009,"pg":20,"b":"9781582462639","c":"https://covers.openlibrary.org/b/id/15256963-M.jpg"},
+{"t":"Mango, Abuela, and Me","a":"Meg Medina","i":"Angela Dominguez","s":"Identity/Race/Multi-Culturalism","y":"Picture book","g":"5–8","r":false,"n":"","p":"Candlewick Press","f":2015,"pg":32,"b":"9780763695132","c":"https://covers.openlibrary.org/b/id/9157247-M.jpg"},
+{"t":"A Big Mooncake for Little Star","a":"Grace Lin","i":"Grace Lin","s":"Identity/Race/Multi-Culturalism","y":"Picture book","g":"4–8","r":false,"n":"","p":"Little, Brown Books for Young Readers","f":2018,"pg":40,"b":"9780316404488","c":"https://covers.openlibrary.org/b/id/12659990-M.jpg"},
+{"t":"Shabbat Shalom: Let's Rest and Reset","a":"Suzy Ultman","i":"Suzy Ultman","s":"Identity/Race/Multi-Culturalism","y":"Board book","g":"1–3","r":false,"n":"","p":"Penguin Young Readers","f":2025,"pg":24,"b":"9780593751930","c":""},
+{"t":"Black Is a Rainbow Color","a":"Angela Joy","i":"Ekua Holmes","s":"Identity/Race/Multi-Culturalism","y":"Picture book","g":"4–8","r":false,"n":"","p":"Roaring Brook Press","f":2020,"pg":40,"b":"9781626726314","c":"https://covers.openlibrary.org/b/id/9255807-M.jpg"},
+{"t":"Skin Again","a":"bell hooks","i":"Chris Raschka","s":"Identity/Race/Multi-Culturalism","y":"Picture book","g":"4–7","r":false,"n":"","p":"Jump at the Sun","f":2004,"pg":32,"b":"9780786808250","c":"https://covers.openlibrary.org/b/id/12178580-M.jpg"},
+{"t":"All the Colors We Are: The Story of How We Get Our Skin Color","a":"Katie Kissinger","i":"Chris Bohnhoff","s":"Identity/Race/Multi-Culturalism","y":"Picture book","g":"3+","r":false,"n":"","p":"Redleaf Press","f":1994,"pg":32,"b":"9781605540795","c":""},
+{"t":"Goodnight Bubbala: A Joyful Parody","a":"Sheryl Haft","i":"Jill Weber","s":"Identity/Race/Multi-Culturalism","y":"Picture book","g":"4–8","r":false,"n":"","p":"Dial Books","f":2019,"pg":32,"b":"9780525554776","c":""},
+{"t":"Challah for Shabbat Tonight","a":"Sara Holly Ackerman","i":"Alona Millgram","s":"Identity/Race/Multi-Culturalism","y":"Picture book","g":"3–8","r":false,"n":"","p":"Algonquin Young Readers","f":2024,"pg":32,"b":"9781643753577","c":"https://covers.openlibrary.org/b/id/14835469-M.jpg"},
+{"t":"Moon's Ramadan","a":"Natasha Khan Kazi","i":"Natasha Khan Kazi","s":"Identity/Race/Multi-Culturalism","y":"Picture book","g":"4–8","r":false,"n":"","p":"HarperCollins","f":2023,"pg":40,"b":"9780358694090","c":"https://covers.openlibrary.org/b/id/13329238-M.jpg"},
+{"t":"Sweet Laba Congee","a":"Qiusheng Zhang","i":"Chengliang Zhu","s":"Identity/Race/Multi-Culturalism","y":"Picture book","g":"3–7","r":false,"n":"","p":"Reycraft Books","f":2020,"pg":24,"b":"9781478869344","c":"https://covers.openlibrary.org/b/id/11426568-M.jpg"},
+{"t":"Dim Sum Palace","a":"X. Fang","i":"X. Fang","s":"Identity/Race/Multi-Culturalism","y":"Picture book","g":"4–8","r":false,"n":"","p":"Tundra Books","f":2023,"pg":48,"b":"9781774881989","c":"https://covers.openlibrary.org/b/id/14422324-M.jpg"},
+{"t":"Filo's Butterflies","a":"Litea Fuata","i":"Myo Yim","s":"Identity/Race/Multi-Culturalism","y":"Picture book","g":"3+","r":false,"n":"","p":"Hardie Grant Books","f":2025,"pg":24,"b":"9781761212697","c":""},
+{"t":"How Do You Jew?: A Celebration of Jews Around the World","a":"Suzy Ultman","i":"Suzy Ultman","s":"Identity/Race/Multi-Culturalism","y":"Board book","g":"2–4","r":false,"n":"Jewish cultures from around the world","p":"Rise x Penguin Workshop","f":2026,"pg":24,"b":"9780593751978","c":""},
+{"t":"Waiting for the Biblioburro","a":"Monica Brown","i":"John Parra","s":"Identity/Race/Multi-Culturalism","y":"Picture book","g":"5–8","r":false,"n":"","p":"Tricycle Press","f":2011,"pg":32,"b":"9781582463537","c":"https://covers.openlibrary.org/b/id/15150992-M.jpg"},
+{"t":"Ancient Night","a":"David Álvarez with David Bowles","i":"David Álvarez","s":"Identity/Race/Multi-Culturalism","y":"Picture book","g":"4–8","r":false,"n":"","p":"Levine Querido","f":2023,"pg":40,"b":"9781646142514","c":"https://covers.openlibrary.org/b/id/13441433-M.jpg"},
+{"t":"Julián Is a Mermaid","a":"Jessica Love","i":"Jessica Love","s":"Identity/Race/Multi-Culturalism","y":"Picture book","g":"4–8","r":false,"n":"","p":"Candlewick Press","f":2018,"pg":40,"b":"9780763690458","c":"https://covers.openlibrary.org/b/id/11198269-M.jpg"},
+{"t":"If We Were Dogs","a":"Sophie Blackall","i":"Sophie Blackall","s":"Identity/Race/Multi-Culturalism","y":"Picture book","g":"4–8","r":false,"n":"","p":"Little, Brown Books for Young Readers","f":2025,"pg":40,"b":"9780316581721","c":""},
+{"t":"Welcome, Rain!","a":"Sheryl McFarlane","i":"Christine Wei","s":"Environment/Ecology/Seasons/Nature","y":"Picture book","g":"4–8","r":false,"n":"","p":"Greystone Kids","f":2023,"pg":40,"b":"9781771646956","c":"https://covers.openlibrary.org/b/id/13941631-M.jpg"},
+{"t":"Ten Ways to Hear Snow","a":"Cathy Camper","i":"Kenard Pak","s":"Environment/Ecology/Seasons/Nature","y":"Picture book","g":"4–8","r":false,"n":"","p":"Penguin Young Readers","f":2020,"pg":32,"b":"9780399186332","c":""},
+{"t":"Up in the Garden and Down in the Dirt","a":"Kate Messner","i":"Christopher Silas Neal","s":"Environment/Ecology/Seasons/Nature","y":"Picture book","g":"5–8","r":true,"n":"Whole series is great","p":"Chronicle Books","f":2015,"pg":50,"b":"9781452119366","c":"https://covers.openlibrary.org/b/id/10348379-M.jpg"},
+{"t":"The Monarch","a":"Kirsten Hall","i":"Isabelle Arsenault","s":"Environment/Ecology/Seasons/Nature","y":"Picture book","g":"4–8","r":false,"n":"","p":"Atheneum Books for Young Readers","f":2025,"pg":48,"b":"9781665943420","c":"https://covers.openlibrary.org/b/id/15106145-M.jpg"},
+{"t":"Green on Green","a":"Dianne White","i":"Felicita Sala","s":"Environment/Ecology/Seasons/Nature","y":"Picture book","g":"4–8","r":false,"n":"","p":"Beach Lane Books","f":2020,"pg":48,"b":"9781481462785","c":"https://covers.openlibrary.org/b/id/14055147-M.jpg"},
+{"t":"On a Mushroom Day","a":"Chris Baker","i":"Alexandra Finkeldey","s":"Environment/Ecology/Seasons/Nature","y":"Picture book","g":"3–7","r":false,"n":"","p":"Tundra Books","f":2024,"pg":40,"b":"9781774882580","c":"https://covers.openlibrary.org/b/id/14642643-M.jpg"},
+{"t":"Mama, Is It Summer Yet?","a":"Nikki McClure","i":"Nikki McClure","s":"Environment/Ecology/Seasons/Nature","y":"Picture book","g":"2–6","r":false,"n":"","p":"Abrams Books for Young Readers","f":2010,"pg":32,"b":"9780810984684","c":"https://covers.openlibrary.org/b/id/9806852-M.jpg"},
+{"t":"A Stone Sat Still","a":"Brendan Wenzel","i":"Brendan Wenzel","s":"Environment/Ecology/Seasons/Nature","y":"Picture book","g":"3–5","r":false,"n":"","p":"Chronicle Books","f":2019,"pg":56,"b":"9781452173184","c":"https://covers.openlibrary.org/b/id/8847037-M.jpg"},
+{"t":"Over and Under the Pond","a":"Kate Messner","i":"Christopher Silas Neal","s":"Environment/Ecology/Seasons/Nature","y":"Picture book","g":"5–8","r":false,"n":"","p":"Scholastic","f":2017,"pg":48,"b":"9781338243314","c":""},
+{"t":"Sunflower Seeds","a":"Ellen Heck","i":"Ellen Heck","s":"Environment/Ecology/Seasons/Nature","y":"Picture book","g":"4–8","r":false,"n":"","p":"Levine Querido","f":2025,"pg":48,"b":"9781646146239","c":""},
+{"t":"The Starling's Song","a":"Octavie Wolters","i":"Octavie Wolters","s":"Environment/Ecology/Seasons/Nature","y":"Picture book","g":"2–5","r":false,"n":"","p":"Pushkin Children's Books","f":2023,"pg":32,"b":"9781782694076","c":""},
+{"t":"Planting a Rainbow","a":"Lois Ehlert","i":"Lois Ehlert","s":"Environment/Ecology/Seasons/Nature","y":"Picture book","g":"3–7","r":false,"n":"","p":"Harcourt","f":1988,"pg":null,"b":"9780152046330","c":"https://covers.openlibrary.org/b/id/113565-M.jpg"},
+{"t":"To See an Owl","a":"Matthew Cordell","i":"Matthew Cordell","s":"Environment/Ecology/Seasons/Nature","y":"Picture book","g":"4–8","r":false,"n":"","p":"Random House Studio","f":2025,"pg":40,"b":"9780593649893","c":"https://covers.openlibrary.org/b/id/14833420-M.jpg"},
+{"t":"In the Night Garden","a":"Carin Berger","i":"Carin Berger","s":"Environment/Ecology/Seasons/Nature","y":"Picture book","g":"3–6","r":false,"n":"","p":"Holiday House","f":2023,"pg":40,"b":"9780823449866","c":"https://covers.openlibrary.org/b/id/14548412-M.jpg"},
+{"t":"To Market, to Market","a":"Nikki McClure","i":"Nikki McClure","s":"Environment/Ecology/Seasons/Nature","y":"Picture book","g":"4–8","r":false,"n":"","p":"Abrams Books for Young Readers","f":2011,"pg":40,"b":"9780810997387","c":"https://covers.openlibrary.org/b/id/10021889-M.jpg"},
+{"t":"Time to Make Art","a":"Jeff Mack","i":"Jeff Mack","s":"Arts/Creativity","y":"Picture book","g":"2–5","r":false,"n":"","p":"Henry Holt","f":2024,"pg":48,"b":"9781250864666","c":"https://covers.openlibrary.org/b/id/14567488-M.jpg"},
+{"t":"Bored","a":"Felicita Sala","i":"Felicita Sala","s":"Arts/Creativity","y":"Picture book","g":"4–8","r":false,"n":"Also life lessons","p":"Holiday House","f":2026,"pg":48,"b":"9780823461141","c":""},
+{"t":"Making Art","a":"Diana Ejaita","i":"Diana Ejaita","s":"Arts/Creativity","y":"Picture book","g":"3–6","r":false,"n":"","p":"Penguin Young Readers","f":2025,"pg":32,"b":"9780593660157","c":""},
+{"t":"A Life Made by Hand: The Story of Ruth Asawa","a":"Andrea D'Aquino","i":"Andrea D'Aquino","s":"Arts/Creativity","y":"Picture book","g":"5–8","r":false,"n":"","p":"Princeton Architectural Press","f":2019,"pg":40,"b":"9781616898366","c":"https://covers.openlibrary.org/b/id/8792557-M.jpg"},
+{"t":"Hello Lighthouse","a":"Sophie Blackall","i":"Sophie Blackall","s":"A nice book","y":"Picture book","g":"4–8","r":false,"n":"","p":"Little, Brown Books for Young Readers","f":2018,"pg":48,"b":"9780316362382","c":"https://covers.openlibrary.org/b/id/13001742-M.jpg"},
+{"t":"Max and the Tag-Along Moon","a":"Floyd Cooper","i":"Floyd Cooper","s":"A nice book","y":"Picture book","g":"3–7","r":false,"n":"","p":"Puffin Books","f":2013,"pg":32,"b":"9780147515469","c":"https://covers.openlibrary.org/b/id/9151184-M.jpg"},
+{"t":"Old Wood Boat","a":"Nikki McClure","i":"Nikki McClure","s":"A nice book","y":"Picture book","g":"4–8","r":false,"n":"","p":"Candlewick Press","f":2022,"pg":48,"b":"9781536216585","c":"https://covers.openlibrary.org/b/id/12750754-M.jpg"},
+{"t":"This Little Kitty","a":"Karen Obuhanych","i":"Karen Obuhanych","s":"A nice book","y":"Picture book","g":"3–6","r":false,"n":"","p":"Knopf Books for Young Readers","f":2023,"pg":32,"b":"9780593435144","c":"https://covers.openlibrary.org/b/id/13161574-M.jpg"},
+{"t":"The House in the Night","a":"Susan Marie Swanson","i":"Beth Krommes","s":"A nice book","y":"Picture book","g":"2–4","r":false,"n":"","p":"Houghton Mifflin Harcourt","f":2008,"pg":40,"b":"9780547577692","c":"https://covers.openlibrary.org/b/id/10415999-M.jpg"},
+{"t":"Where the Deer Slip Through","a":"Katey Howes","i":"Beth Krommes","s":"A nice book","y":"Picture book","g":"4–8","r":false,"n":"","p":"Beach Lane Books","f":2025,"pg":32,"b":"9781665918275","c":""},
+{"t":"The Hello, Goodbye Window","a":"Norton Juster","i":"Chris Raschka","s":"A nice book","y":"Picture book","g":"4–7","r":false,"n":"","p":"Little, Brown Books for Young Readers","f":2005,"pg":32,"b":"9780316550079","c":""},
+{"t":"Time for Bed, Miyuki","a":"Roxane Marie Galliez","i":"Seng Soun Ratanavanh","s":"A nice book","y":"Picture book","g":"5–8","r":false,"n":"","p":"Princeton Architectural Press","f":2018,"pg":32,"b":"9781616897055","c":""},
+{"t":"I Dream of a Journey","a":"Akiko Miyakoshi","i":"Akiko Miyakoshi","s":"A nice book","y":"Picture book","g":"4–7","r":false,"n":"","p":"Kids Can Press","f":2020,"pg":32,"b":"9781525304781","c":"https://covers.openlibrary.org/b/id/12622380-M.jpg"},
+{"t":"Hot Dog","a":"Doug Salati","i":"Doug Salati","s":"A nice book","y":"Picture book","g":"4–8","r":false,"n":"","p":"Random House Children's Books","f":2022,"pg":40,"b":"9780593308431","c":"https://covers.openlibrary.org/b/id/14560346-M.jpg"},
+{"t":"Pick a Pumpkin","a":"Patricia Toht","i":"Jarvis","s":"A nice book","y":"Picture book","g":"3–7","r":false,"n":"","p":"Candlewick Press","f":2019,"pg":40,"b":"9781536207644","c":""},
+{"t":"A Day with Mousse","a":"Claire Lebourg","i":"Claire Lebourg","s":"","y":"Chapter book","g":"4–10","r":true,"n":"","p":"Transit Books","f":2024,"pg":88,"b":"9798893389067","c":""},
+{"t":"Orris and Timble","a":"Kate DiCamillo","i":"Carmen Mok","s":"","y":"Chapter book","g":"5–8","r":true,"n":"","p":"Candlewick Press","f":2024,"pg":80,"b":"9781536222791","c":"https://covers.openlibrary.org/b/id/14574038-M.jpg"},
+{"t":"Cornbread & Poppy","a":"Matthew Cordell","i":"Matthew Cordell","s":"","y":"Chapter book","g":"4–8","r":true,"n":"","p":"Little, Brown Books for Young Readers","f":2022,"pg":80,"b":"9780759554870","c":"https://covers.openlibrary.org/b/id/12443017-M.jpg"},
+{"t":"Our Friend Hedgehog: The Story of Us","a":"Lauren Castillo","i":"Lauren Castillo","s":"","y":"Chapter book","g":"5–9","r":false,"n":"","p":"Random House Children's Books","f":2020,"pg":128,"b":"9781524766719","c":"https://covers.openlibrary.org/b/id/10517250-M.jpg"},
+{"t":"Our Friend Hedgehog: A Place to Call Home","a":"Lauren Castillo","i":"Lauren Castillo","s":"","y":"Chapter book","g":"5–9","r":false,"n":"","p":"Knopf Books for Young Readers","f":2022,"pg":144,"b":"9781524766740","c":"https://covers.openlibrary.org/b/id/13005735-M.jpg"},
+{"t":"Henry and the Something New","a":"Jenn Bailey","i":"Mika Song","s":"","y":"Chapter book","g":"6–9","r":false,"n":"","p":"Chronicle Books","f":2024,"pg":56,"b":"9798855152227","c":""},
+{"t":"Henry Upside Down","a":"Jenn Bailey","i":"Mika Song","s":"","y":"Chapter book","g":"6–9","r":false,"n":"","p":"Chronicle Books","f":2026,"pg":52,"b":"9781797235998","c":""},
+{"t":"Heartwood Hotel","a":"Kallie George","i":"Stephanie Graegin","s":"","y":"Chapter book","g":"7–10","r":true,"n":"","p":"Disney-Hyperion","f":2017,"pg":176,"b":"9781484731611","c":"https://covers.openlibrary.org/b/id/10101132-M.jpg"}
+];
+const SAVED = "5 December 2026";
+
+// Colours the subjects had when the site was first made. A subject not listed here takes the next spare colour.
+const KNOWN_SUBJECTS = [
+  ["Imaginative/Fantasy", "#5b47b8", "#ffffff"],
+  ["Life lessons/Kindness/Compassion/Apologizing", "#f0b63c", "#1f1a0a"],
+  ["Identity/Race/Multi-Culturalism", "#d4533b", "#ffffff"],
+  ["Environment/Ecology/Seasons/Nature", "#2f7d4f", "#ffffff"],
+  ["Arts/Creativity", "#c23f86", "#ffffff"],
+  ["A nice book", "#2f6fb8", "#ffffff"]
+];
+const SPARE_COLOURS = [["#0f7f86", "#ffffff"], ["#8a5a2b", "#ffffff"], ["#7a8f1f", "#101504"], ["#b0413e", "#ffffff"], ["#3d4f9f", "#ffffff"], ["#d98324", "#1f1203"], ["#5e6b7a", "#ffffff"], ["#8d3fa8", "#ffffff"]];
+const NO_SUBJECT = ["", "#44505f", "#ffffff"];
+const TYPE_ORDER = ["Picture book", "Board book", "Early reader", "Chapter book"];
+let SUBJECTS = [];
+let TYPES = [];
+
+function readShelves() {
+  const names = [...new Set(BOOKS.map(b => b.s).filter(Boolean))];
+  const known = KNOWN_SUBJECTS.filter(s => names.includes(s[0]));
+  const fresh = names.filter(n => !KNOWN_SUBJECTS.some(s => s[0] === n)).sort((x, y) => x.localeCompare(y));
+  SUBJECTS = known.concat(fresh.map((n, i) => [n].concat(SPARE_COLOURS[i % SPARE_COLOURS.length])));
+  const types = [...new Set(BOOKS.map(b => b.y).filter(Boolean))];
+  TYPES = TYPE_ORDER.filter(t => types.includes(t)).concat(types.filter(t => !TYPE_ORDER.includes(t)).sort());
+}
+const subjectOf = b => SUBJECTS.find(s => s[0] === b.s) || NO_SUBJECT;
+const spaced = s => s.split("/").join(" / ");
+const fold = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+
+// "4–8" -> [4, 8]; "3+" -> [3, 99]; "" -> null
+function ageRange(g) {
+  const m = String(g || "").match(/^(\d+)\s*(?:[–-]\s*(\d+)|(\+))?$/);
+  if (!m) return null;
+  const lo = Number(m[1]);
+  return [lo, m[2] ? Number(m[2]) : m[3] ? 99 : lo];
+}
+
+function matches(b, st) {
+  if (st.subjects.size && !st.subjects.has(b.s)) return false;
+  if (st.type && b.y !== st.type) return false;
+  if (st.age !== "") {
+    const r = ageRange(b.g);
+    if (!r || st.age < r[0] || st.age > r[1]) return false;
+  }
+  if (st.q) {
+    const hay = fold([b.t, b.a, b.i, b.n, b.p, b.s, b.y, b.b].join(" "));
+    for (const word of fold(st.q).split(/\s+/).filter(Boolean)) if (!hay.includes(word)) return false;
+  }
+  return true;
+}
+
+const titleKey = b => fold(b.t).replace(/^(a|an|the)\s+/, "");
+const authorKey = b => { const first = fold(b.a).split(/\s+(?:and|with)\s+|,/)[0].trim().split(/\s+/); return first[first.length - 1] + " " + first.join(" "); };
+const SORTS = {
+  title: (x, y) => titleKey(x).localeCompare(titleKey(y)),
+  author: (x, y) => authorKey(x).localeCompare(authorKey(y)) || titleKey(x).localeCompare(titleKey(y)),
+  new: (x, y) => (y.f || 0) - (x.f || 0) || titleKey(x).localeCompare(titleKey(y))
+};
+
+const $ = id => document.getElementById(id);
+const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; };
+const state = { q: "", subjects: new Set(), type: "", age: "", sort: "title" };
+
+function splitTitle(t) { const i = t.indexOf(": "); return i === -1 ? [t, ""] : [t.slice(0, i), t.slice(i + 2)]; }
+function sizeClass(main) { const n = main.length; return n <= 12 ? "t-xl" : n <= 22 ? "t-lg" : n <= 34 ? "" : "t-sm"; }
+function variant(t) { let h = 0; for (const c of t) h = (h * 31 + c.codePointAt(0)) >>> 0; return "v" + (h % 3); }
+function byLine(b) { return b.i && b.i !== b.a ? b.a + ", illustrated by " + b.i : b.a; }
+
+// The coloured tile stays underneath, so a cover that fails to load leaves the title showing.
+function coverImage(b, cls) {
+  const img = el("img", cls);
+  img.alt = ""; img.loading = "lazy"; img.decoding = "async";
+  img.src = b.c.replace(/^(https:\/\/covers\.openlibrary\.org\/.+)-M\.jpg$/, "$1-L.jpg");
+  img.addEventListener("error", () => img.remove());
+  // Open Library answers a missing cover with a 1 by 1 pixel image.
+  img.addEventListener("load", () => { if (img.naturalWidth < 20) img.remove(); });
+  return img;
+}
+
+function card(b) {
+  const [, bg, fg] = subjectOf(b);
+  const [main, sub] = splitTitle(b.t);
+  const li = el("li");
+  const btn = el("button", "book " + variant(b.t) + " " + sizeClass(main));
+  btn.type = "button";
+  btn.style.setProperty("--bg", bg);
+  btn.style.setProperty("--fg", fg);
+  btn.setAttribute("aria-label", b.t + " by " + byLine(b) + ". Show details.");
+  const cover = el("span", "cover");
+  const text = el("span", "cover-text");
+  text.append(el("span", "cover-title", main));
+  if (sub) text.append(el("span", "cover-sub", sub));
+  const foot = el("span", "cover-foot");
+  foot.append(el("span", "cover-by", b.a));
+  if (b.g) { const st = el("span", "sticker"); st.append(el("small", "", "ages"), document.createTextNode(b.g)); foot.append(st); }
+  cover.append(text, foot);
+  if (b.c) cover.append(coverImage(b, "cover-img"));
+  const bits = [b.y]; if (b.c && b.g) bits.push("Ages " + b.g); if (b.r) bits.push("Series"); if (b.f) bits.push(String(b.f));
+  btn.append(cover, el("span", "meta", bits.join(" · ")));
+  btn.addEventListener("click", () => openDetail(b));
+  li.append(btn);
+  return li;
+}
+
+function render() {
+  const list = BOOKS.filter(b => matches(b, state)).sort(SORTS[state.sort]);
+  $("grid").replaceChildren(...list.map(card));
+  $("empty").hidden = list.length > 0;
+  const filtered = state.q || state.subjects.size || state.type || state.age !== "";
+  $("count").textContent = filtered ? "Showing " + list.length + " of " + BOOKS.length + " books" : "All " + BOOKS.length + " books";
+  $("clear").hidden = !filtered;
+  for (const chip of $("chips").querySelectorAll("button")) chip.setAttribute("aria-pressed", String(state.subjects.has(chip.dataset.subject)));
+}
+
+function fillControls() {
+  readShelves();
+  for (const name of [...state.subjects]) if (!SUBJECTS.some(s => s[0] === name)) state.subjects.delete(name);
+  if (state.type && !TYPES.includes(state.type)) state.type = "";
+  $("chips").replaceChildren();
+  for (const option of [...$("type").options].slice(1)) option.remove();
+  for (const [name, bg] of SUBJECTS) {
+    const n = BOOKS.filter(b => b.s === name).length;
+    if (!n) continue;
+    const li = el("li");
+    const chip = el("button", "chip");
+    chip.type = "button"; chip.dataset.subject = name; chip.style.setProperty("--bg", bg);
+    chip.append(el("span", "dot"), el("span", "", spaced(name)), el("span", "n", String(n)));
+    chip.addEventListener("click", () => { state.subjects.has(name) ? state.subjects.delete(name) : state.subjects.add(name); render(); });
+    li.append(chip); $("chips").append(li);
+  }
+  for (const t of TYPES) {
+    const n = BOOKS.filter(b => b.y === t).length;
+    if (n) $("type").append(new Option(t + "s (" + n + ")", t));
+  }
+  $("type").value = state.type;
+}
+
+function bindControls() {
+  for (let a = 0; a <= 10; a++) $("age").append(new Option(a === 0 ? "Under 1" : a === 1 ? "1 year old" : a + " years old", String(a)));
+  $("q").addEventListener("input", e => { state.q = e.target.value.trim(); render(); });
+  $("type").addEventListener("change", e => { state.type = e.target.value; render(); });
+  $("age").addEventListener("change", e => { state.age = e.target.value === "" ? "" : Number(e.target.value); render(); });
+  $("sort").addEventListener("change", e => { state.sort = e.target.value; render(); });
+  $("clear").addEventListener("click", () => {
+    state.q = ""; state.subjects.clear(); state.type = ""; state.age = "";
+    $("q").value = ""; $("type").value = ""; $("age").value = ""; render(); $("q").focus();
+  });
+}
+
+let current = null;
+function openDetail(b) {
+  current = b;
+  const [, bg, fg] = subjectOf(b);
+  const [main, sub] = splitTitle(b.t);
+  const d = $("detail");
+  d.style.setProperty("--bg", bg); d.style.setProperty("--fg", fg);
+  for (const old of $("d-head").querySelectorAll(".d-cover")) old.remove();
+  if (b.c) $("d-head").prepend(coverImage(b, "d-cover"));
+  $("d-title").textContent = main;
+  $("d-sub").textContent = sub; $("d-sub").hidden = !sub;
+  $("d-by").textContent = "By " + byLine(b);
+  $("d-note").hidden = !b.n; $("d-note-text").textContent = b.n || "";
+  const facts = [["Subject", b.s ? spaced(b.s) : ""], ["Type", b.y + (b.r ? ", part of a series" : "")], ["Ages", b.g], ["Publisher", b.p],
+    ["First published", b.f], ["Pages", b.pg], ["ISBN", b.b]].filter(f => f[1] !== "" && f[1] !== null && f[1] !== undefined);
+  $("d-facts").replaceChildren(...facts.flatMap(([k, v]) => [el("dt", "", k), el("dd", "", String(v))]));
+  $("d-copy").textContent = "Copy ISBN"; $("d-copy").hidden = !b.b;
+  d.showModal();
+}
+$("d-close").addEventListener("click", () => $("detail").close());
+$("detail").addEventListener("click", e => { if (e.target === $("detail")) $("detail").close(); });
+$("d-copy").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText(current.b); $("d-copy").textContent = "Copied " + current.b; }
+  catch (err) { $("d-copy").textContent = "Copy failed. ISBN " + current.b; }
+});
+
+const CREDITS = " Publisher, year and page details come from Open Library and publisher listings. Covers are from Open Library. Age ranges are the publishers' or reviewers' suggestions.";
+function footLine(source) { $("foot-line").textContent = BOOKS.length + " books, " + source + "." + CREDITS; }
+
+// ---- reading the sheet
+
+function parseCsv(text) {
+  const rows = []; let row = [], cell = "", quoted = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (quoted) {
+      if (ch === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else quoted = false; }
+      else cell += ch;
+    } else if (ch === '"') quoted = true;
+    else if (ch === ",") { row.push(cell); cell = ""; }
+    else if (ch === "\n" || ch === "\r") {
+      if (ch === "\r" && text[i + 1] === "\n") i++;
+      row.push(cell); rows.push(row); row = []; cell = "";
+    } else cell += ch;
+  }
+  if (cell !== "" || row.length) { row.push(cell); rows.push(row); }
+  return rows;
+}
+
+// Columns are found by their headings, so they can be moved or added to in the sheet.
+function booksFromCsv(text) {
+  const rows = parseCsv(text.replace(/^\uFEFF/, ""));
+  if (!rows.length) throw new Error("The sheet came back empty");
+  const head = rows[0].map(h => h.trim().toLowerCase());
+  const at = name => head.indexOf(name);
+  if (at("title") === -1) throw new Error("The sheet has no Title column");
+  const get = (r, name) => { const i = at(name); return i === -1 ? "" : String(r[i] === undefined ? "" : r[i]).trim(); };
+  const num = v => { const n = parseInt(v, 10); return Number.isFinite(n) ? n : null; };
+  const list = [];
+  for (const r of rows.slice(1)) {
+    if (!get(r, "title")) continue;
+    list.push({ t: get(r, "title"), a: get(r, "author"), i: get(r, "illustrator"), s: get(r, "subject"), y: get(r, "type"), g: get(r, "age range"),
+      r: /^(yes|true|y)$/i.test(get(r, "series")), n: get(r, "notes"), p: get(r, "publisher"), f: num(get(r, "first published")), pg: num(get(r, "pages")),
+      b: get(r, "isbn"), c: /^https:\/\//.test(get(r, "cover")) ? get(r, "cover") : "" });
+  }
+  if (!list.length) throw new Error("The sheet has no books in it");
+  return list;
+}
+
+async function readSheet() {
+  if (!SHEET_CSV) return;
+  try {
+    const response = await fetch(SHEET_CSV, { cache: "no-store" });
+    if (!response.ok) throw new Error("The sheet answered " + response.status);
+    BOOKS = booksFromCsv(await response.text());
+    fillControls();
+    render();
+    footLine("read from our list just now");
+  } catch (err) {
+    console.warn("Showing the saved copy.", err);
+    footLine("from the copy saved on " + SAVED + " (the live list could not be read)");
+  }
+}
+
+bindControls();
+fillControls();
+render();
+footLine(SHEET_CSV ? "from the copy saved on " + SAVED : "last updated " + SAVED);
+readSheet();
+</script>
+</body>
+</html>
